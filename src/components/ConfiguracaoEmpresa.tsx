@@ -9,6 +9,7 @@ export interface DadosEmpresa {
   nomeEmpresa: string;
   cnpjEmpresa: string;
   logo?: string;
+  nomeSetor?: string;
 }
 
 interface ConfiguracaoEmpresaProps {

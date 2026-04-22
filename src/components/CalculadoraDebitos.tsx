@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Upload, FileText, Calculator, Download, CheckCircle } from 'lucide-react';
+import { Upload, FileText, Calculator, Download, CheckCircle, PenTool } from 'lucide-react';
 import { ImportacaoArquivos } from './ImportacaoArquivos';
 // ImportacaoPlanilhaPadrao removed from UI (tab "Planilha Padrão" hidden)
 import { FormularioManual } from './FormularioManual';
@@ -58,7 +58,10 @@ const CalculadoraDebitos = () => {
     cnpjEmpresa: '',
     logo: undefined
   });
+  const [nomeSetor, setNomeSetor] = useState<string>(dadosEmpresa.nomeSetor || '');
   const [descontos, setDescontos] = useState<Desconto[]>([]);
+  const [assinaturaClienteNome, setAssinaturaClienteNome] = useState<string>('');
+  const [assinaturaClienteCnpj, setAssinaturaClienteCnpj] = useState<string>('');
   
   // Parâmetros configuráveis do modelo de cálculo
   const [jurosFixo] = useState<number>(0.02); // 2% - pode ser tornado configurável posteriormente
@@ -222,7 +225,10 @@ const CalculadoraDebitos = () => {
         {/* Configuração da Empresa */}
         <ConfiguracaoEmpresa 
           dados={dadosEmpresa}
-          onChange={setDadosEmpresa}
+          onChange={(novosDados) => {
+            setDadosEmpresa(novosDados);
+            if (novosDados.nomeSetor !== undefined) setNomeSetor(novosDados.nomeSetor);
+          }}
         />
 
 
@@ -261,9 +267,6 @@ const CalculadoraDebitos = () => {
                   placeholder="Digite o nome completo ou razão social"
                   className="h-12 text-base border-slate-300 focus:border-blue-500 focus:ring-blue-500"
                 />
-                <p className="text-xs text-slate-500">
-                  Nome completo da pessoa física ou razão social da empresa
-                </p>
               </div>
               
               <div className="space-y-3">
@@ -278,9 +281,6 @@ const CalculadoraDebitos = () => {
                   placeholder="000.000.000-00 ou 00.000.000/0001-00"
                   className="h-12 text-base border-slate-300 focus:border-blue-500 focus:ring-blue-500"
                 />
-                <p className="text-xs text-slate-500">
-                  CPF para pessoa física ou CNPJ para pessoa jurídica
-                </p>
               </div>
             </div>
             
@@ -301,6 +301,72 @@ const CalculadoraDebitos = () => {
                     <li>• Relatórios sempre emitidos com base na data atual</li>
                   </ul>
                 </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Assinaturas - controle do que aparece nas linhas de assinatura */}
+        <Card className="mb-6 shadow-lg border border-slate-200">
+          <CardHeader className="bg-slate-50 border-b border-slate-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-2xl text-slate-800 flex items-center gap-3">
+                  <div className="p-2 bg-blue-100 rounded-lg">
+                    <PenTool className="h-6 w-6 text-blue-600" />
+                  </div>
+                  Assinatura do Financeiro/Cliente
+                </CardTitle>
+                <CardDescription className="text-slate-600 mt-2">
+                  Defina os nomes que aparecerão abaixo das linhas de assinatura no relatório e no PDF
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <Label htmlFor="assinaturaSetor" className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                  <span className="w-2 h-2 bg-red-500 rounded-full"></span>
+                  Setor Financeiro
+                </Label>
+                <Input
+                  id="assinaturaSetor"
+                  value={nomeSetor}
+                  onChange={(e) => {
+                    setNomeSetor(e.target.value);
+                    setDadosEmpresa({ ...dadosEmpresa, nomeSetor: e.target.value });
+                  }}
+                  placeholder="Nome a exibir na assinatura à esquerda"
+                  className="h-12 text-base border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                />
+                {/* helper text removido conforme solicitação do usuário */}
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="assinaturaClienteNome" className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                  Nome do Cliente
+                </Label>
+                <Input
+                  id="assinaturaClienteNome"
+                  value={assinaturaClienteNome}
+                  onChange={(e) => setAssinaturaClienteNome(e.target.value)}
+                  placeholder="Nome a exibir na assinatura à direita"
+                  className="h-12 text-base border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                />
+                <Label htmlFor="assinaturaClienteCnpj" className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                  CPF/CNPJ
+                </Label>
+                <Input
+                  id="assinaturaClienteCnpj"
+                  value={assinaturaClienteCnpj}
+                  onChange={(e) => setAssinaturaClienteCnpj(e.target.value)}
+                  placeholder="000.000.000-00 ou 00.000.000/0001-00"
+                  className="h-12 text-base border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                />
+                {/* helper text removido conforme solicitação do usuário */}
               </div>
             </div>
           </CardContent>
@@ -406,6 +472,9 @@ const CalculadoraDebitos = () => {
             cnpjCliente={cnpjDevedor}
             descontos={descontos}
             dataReferencia={dataReferencia}
+            nomeSetor={nomeSetor}
+            assinaturaClienteNome={assinaturaClienteNome}
+            assinaturaClienteCnpj={assinaturaClienteCnpj}
           />
         )}
     </div>
